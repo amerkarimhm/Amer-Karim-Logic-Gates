@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Logic Gates</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Logic Gates</h1>
+  <p>البوابات المنطقية: جدول الحقيقة، وتحديد البوابة من الناتج، والجامع النصفي والجامع الكامل</p>
+</header>
+<main>
+<section>
+  <h2>1) بوابة ومُدخلات</h2>
+  <div class="grid">
+    <div><label for="gate">البوابة</label>
+      <select id="gate"><option>AND</option><option>OR</option><option>NOT</option><option>NAND</option><option>NOR</option><option>XOR</option></select>
+    </div>
+    <div><label for="a">A</label><select id="a"><option>0</option><option>1</option></select></div>
+    <div><label for="b">B</label><select id="b"><option>0</option><option>1</option></select></div>
+  </div>
+  <p class="hint">NOT بتاخد مُدخل واحد، فـ B بيتجاهل.</p>
+  <p style="margin-top:12px"><button onclick="runEval()">احسب</button></p>
+  <div id="eout"></div>
+</section>
+
+<section>
+  <h2>2) جدول الحقيقة</h2>
+  <div class="grid"><div><label for="tgate">البوابة</label>
+    <select id="tgate"><option>AND</option><option>OR</option><option>NOT</option><option>NAND</option><option>NOR</option><option>XOR</option></select>
+  </div></div>
+  <p style="margin-top:12px"><button onclick="runTable()">اعرض الجدول</button></p>
+  <div id="tout"></div>
+</section>
+
+<section>
+  <h2>3) البوابة من عمود الناتج</h2>
+  <div class="grid"><div><label for="col">عمود الناتج (٤ قيم مفصولة بفاصلة)</label><input id="col" value="0,1,1,0"></div></div>
+  <p class="hint">الترتيب زي الجدول: 00 ثم 01 ثم 10 ثم 11. لو البوابة مُدخل واحد اكتب قيمتين.</p>
+  <p style="margin-top:12px"><button onclick="runIdentify()">اعرف البوابة</button></p>
+  <div id="iout"></div>
+</section>
+
+<section>
+  <h2>4) الجامع النصفي والجامع الكامل</h2>
+  <div class="grid">
+    <div><label for="ha">A (النصفي)</label><select id="ha"><option>0</option><option>1</option></select></div>
+    <div><label for="hb">B (النصفي)</label><select id="hb"><option>0</option><option>1</option></select></div>
+    <div><label for="fa">A (الكامل)</label><select id="fa"><option>0</option><option>1</option></select></div>
+    <div><label for="fb">B (الكامل)</label><select id="fb"><option>0</option><option>1</option></select></div>
+    <div><label for="fc">Carry in</label><select id="fc"><option>0</option><option>1</option></select></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runAdders()">احسب</button></p>
+  <div id="aout"></div>
+</section>
+<footer>Amer Karim · البوابات المنطقية · الناتج من lib.js نفسه اللي الاختبارات بتشتغل عليه</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function val(id){return document.getElementById(id).value;}
+function bit(v){return v === '1';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+
+function runEval(){
+  try{
+    var g=val('gate');
+    var n=LogicGates.describe(g).inputs;
+    var ins=n===1?[bit(val('a'))]:[bit(val('a')),bit(val('b'))];
+    var out=LogicGates.evaluate(g,ins);
+    var d=LogicGates.describe(g);
+    document.getElementById('eout').innerHTML='<table>'+
+      '<tr><th>البوابة</th><td>'+d.name+' ('+d.ar+')</td></tr>'+
+      '<tr><th>الرمز</th><td class="num">'+d.symbol+'</td></tr>'+
+      '<tr><th>التعبير</th><td class="num">'+d.expression+'</td></tr>'+
+      '</table><div class="big">الناتج = '+(out?1:0)+'</div>';
+  }catch(e){fail('eout',e);}
+}
+
+function runTable(){
+  try{
+    var rows=LogicGates.truthTable(val('tgate')).map(function(r){
+      return '<tr><td class="num">'+r.inputs.map(function(x){return x?1:0;}).join('')+'</td><td class="num">'+(r.out?1:0)+'</td></tr>';
+    }).join('');
+    document.getElementById('tout').innerHTML='<table><tr><th>المُدخلات</th><th>الناتج</th></tr>'+rows+'</table>';
+  }catch(e){fail('tout',e);}
+}
+
+function runIdentify(){
+  try{
+    var col=val('col').split(',').map(function(s){return s.trim();});
+    var hits=LogicGates.identify(col);
+    document.getElementById('iout').innerHTML='<div class="big">'+hits.join(' / ')+'</div>';
+  }catch(e){fail('iout',e);}
+}
+
+function runAdders(){
+  try{
+    var h=LogicGates.halfAdder(bit(val('ha')),bit(val('hb')));
+    var f=LogicGates.fullAdder(bit(val('fa')),bit(val('fb')),bit(val('fc')));
+    document.getElementById('aout').innerHTML='<table>'+
+      '<tr><th>الجامع النصفي</th><td class="num">Sum = '+(h.sum?1:0)+' , Carry = '+(h.carry?1:0)+'</td></tr>'+
+      '<tr><th>الجامع الكامل</th><td class="num">Sum = '+(f.sum?1:0)+' , Carry = '+(f.carry?1:0)+'</td></tr>'+
+      '</table>';
+  }catch(e){fail('aout',e);}
+}
+</script>
+</html>

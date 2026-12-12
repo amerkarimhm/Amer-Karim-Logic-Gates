@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-logic-gates",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Logic gates by Amer Karim: truth tables for AND, OR, NOT, NAND, NOR and XOR, gate identification, and the half and full adder built from them",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
