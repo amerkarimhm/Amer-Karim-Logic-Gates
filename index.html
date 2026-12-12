@@ -22,7 +22,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
 th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
 td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
 .err{color:var(--warn);font-weight:600}
-.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
 </style>
 <header>
@@ -92,7 +93,7 @@ function runEval(){
       '<tr><th>البوابة</th><td>'+d.name+' ('+d.ar+')</td></tr>'+
       '<tr><th>الرمز</th><td class="num">'+d.symbol+'</td></tr>'+
       '<tr><th>التعبير</th><td class="num">'+d.expression+'</td></tr>'+
-      '</table><div class="big">الناتج = '+(out?1:0)+'</div>';
+      '</table><div class="big">الناتج = <span class="ltr">'+(out?1:0)+'</span></div>';
   }catch(e){fail('eout',e);}
 }
 
@@ -109,7 +110,7 @@ function runIdentify(){
   try{
     var col=val('col').split(',').map(function(s){return s.trim();});
     var hits=LogicGates.identify(col);
-    document.getElementById('iout').innerHTML='<div class="big">'+hits.join(' / ')+'</div>';
+    document.getElementById('iout').innerHTML='<div class="big">البوابة: <span class="ltr">'+hits.join(' / ')+'</span></div>';
   }catch(e){fail('iout',e);}
 }
 
